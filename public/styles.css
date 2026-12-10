@@ -176,6 +176,28 @@ a {
   border-color: var(--accent-hot);
 }
 
+.topbar-logo-link {
+  display: grid;
+  place-items: center;
+  margin-left: 0.15rem;
+  text-decoration: none;
+}
+
+.topbar-logo {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid var(--border);
+  padding: 3px;
+  transition: transform 0.18s ease;
+}
+
+.topbar-logo-link:hover .topbar-logo {
+  transform: translateY(-1px);
+}
+
 .btn:focus-visible,
 .chip:focus-visible,
 .send:focus-visible,
@@ -316,15 +338,6 @@ a {
   border-radius: 50%;
   background: #2f9e44;
   box-shadow: 0 0 0 3px rgba(47, 158, 68, 0.18);
-}
-
-.agent-tagline {
-  margin: 0;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--muted);
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
 }
 
 /* —— Chat —— */
@@ -605,15 +618,16 @@ a {
 }
 
 @media (max-width: 560px) {
-  .agent-tagline {
-    display: none;
-  }
   .welcome h1 {
     max-width: none;
   }
   .agent-panel {
     min-height: calc(100dvh - 7.5rem);
     border-radius: 18px;
+  }
+  .topbar-logo {
+    width: 34px;
+    height: 34px;
   }
 }
 

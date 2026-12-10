@@ -1,5 +1,5 @@
 /**
- * Muse — CodeByToma embeddable agent (zero deps, Shadow DOM).
+ * BotByToma — embeddable agent (zero deps, Shadow DOM).
  * <script src="https://assistant.codebytoma.fr/widget.js" defer></script>
  * Options: data-lang="fr|en", data-position="br|bl"
  */
@@ -26,29 +26,29 @@
 
   var copy = {
     fr: {
-      open: 'Ouvrir Muse',
+      open: 'Ouvrir BotByToma',
       close: 'Fermer',
-      title: 'Muse',
-      status: 'En ligne · sources publiques',
-      placeholder: 'Demandez à Muse…',
+      title: 'BotByToma',
+      status: 'En ligne',
+      placeholder: 'Demandez à BotByToma…',
       send: 'Envoyer',
       privacy:
         'Évitez les données personnelles. Messages traités par un fournisseur d’IA et un outil de suivi.',
-      typing: 'Muse réfléchit…',
+      typing: 'BotByToma réfléchit…',
       errorNetwork: 'Réseau indisponible.',
       errorRate: 'Trop de requêtes. Réessayez plus tard.',
       errorGeneric: 'Erreur. Réessayez ou contact@codebytoma.fr',
     },
     en: {
-      open: 'Open Muse',
+      open: 'Open BotByToma',
       close: 'Close',
-      title: 'Muse',
-      status: 'Online · public sources',
-      placeholder: 'Ask Muse…',
+      title: 'BotByToma',
+      status: 'Online',
+      placeholder: 'Ask BotByToma…',
       send: 'Send',
       privacy:
         'Avoid personal data. Messages are processed by an AI provider and a monitoring tool.',
-      typing: 'Muse is thinking…',
+      typing: 'BotByToma is thinking…',
       errorNetwork: 'Network unavailable.',
       errorRate: 'Too many requests. Try later.',
       errorGeneric: 'Error. Retry or contact@codebytoma.fr',
@@ -131,7 +131,7 @@
   var wrap = document.createElement('div');
   wrap.className = 'wrap';
   wrap.innerHTML =
-    '<div class="panel" id="panel" role="dialog" aria-modal="true" aria-label="Muse">' +
+    '<div class="panel" id="panel" role="dialog" aria-modal="true" aria-label="BotByToma">' +
     '<div class="head"><div class="id"><div class="core" aria-hidden="true"></div>' +
     '<div class="meta"><strong id="title"></strong><span id="status"></span></div></div>' +
     '<button type="button" id="close" aria-label="Close">×</button></div>' +
@@ -140,7 +140,7 @@
     '<form id="form"><textarea id="q" maxlength="500" rows="2" required></textarea>' +
     '<button type="submit" id="send" aria-label="Send">→</button></form>' +
     '<p class="priv" id="priv"></p></div></div>' +
-    '<button type="button" class="bubble" id="toggle" aria-expanded="false" aria-label="Open Muse"></button>';
+    '<button type="button" class="bubble" id="toggle" aria-expanded="false" aria-label="Open BotByToma"></button>';
 
   shadow.appendChild(wrap);
 

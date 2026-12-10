@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Muse — l’agent CodeByToma. Réponses à partir des pages publiques, tracé avec Sentry."
+      content="BotByToma — assistant CodeByToma. Réponses à partir des pages du site, tracé avec Sentry."
     />
-    <title>Muse · CodeByToma</title>
+    <title>BotByToma · CodeByToma</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -45,11 +45,20 @@
           data-i18n="traceLink"
           >Traces</a
         >
+        <a class="topbar-logo-link" href="https://codebytoma.fr" rel="noopener" aria-label="CodeByToma">
+          <img
+            class="topbar-logo"
+            src="/assets/logo-codebytoma.png"
+            width="40"
+            height="40"
+            alt="CodeByToma"
+          />
+        </a>
       </div>
     </header>
 
     <main class="stage">
-      <section class="agent-panel" aria-label="Muse">
+      <section class="agent-panel" aria-label="BotByToma">
         <header class="agent-header">
           <div class="agent-id">
             <div class="muse-core" aria-hidden="true">
@@ -58,14 +67,13 @@
               <span class="muse-dot"></span>
             </div>
             <div>
-              <p class="agent-name">Muse</p>
+              <p class="agent-name">BotByToma</p>
               <p class="agent-status">
                 <span class="status-dot" aria-hidden="true"></span>
-                <span data-i18n="status">En ligne · sources publiques</span>
+                <span data-i18n="status">En ligne</span>
               </p>
             </div>
           </div>
-          <p class="agent-tagline" data-i18n="tagline">Agent CodeByToma</p>
         </header>
 
         <div
@@ -79,7 +87,7 @@
           <div class="welcome" id="welcome">
             <h1 data-i18n="title">Posez votre question.</h1>
             <p data-i18n="subtitle">
-              Muse répond à partir des pages publiques CodeByToma — sans inventer de prix.
+              BotByToma répond à partir des pages CodeByToma — sans inventer de prix.
             </p>
             <div class="chips" id="examples" role="list"></div>
           </div>
@@ -95,7 +103,7 @@
               required
               rows="1"
               data-i18n-placeholder="placeholder"
-              placeholder="Demandez à Muse…"
+              placeholder="Demandez à BotByToma…"
             ></textarea>
             <button type="submit" id="send" class="send" data-i18n-aria="send" aria-label="Envoyer">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
