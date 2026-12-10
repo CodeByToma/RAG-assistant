@@ -1,0 +1,87 @@
+{
+  "verifiedAt": "2026-12-10",
+  "sourceUrl": "https://codebytoma.fr/offres",
+  "offers": {
+    "site-vitrine": {
+      "id": "site-vitrine",
+      "name_fr": "Création de site vitrine",
+      "name_en": "Showcase website",
+      "summary_fr": "Création offerte, puis 49 €/mois tout compris, engagement de 12 mois.",
+      "summary_en": "Creation included, then €49/month all-inclusive, 12-month commitment.",
+      "price": {
+        "creation": "offerte_puis_49_mensuel",
+        "monthlyEur": 49,
+        "commitmentMonths": 12,
+        "vat": "TVA non applicable, art. 293 B du CGI"
+      },
+      "includes": [
+        "Jusqu'à 5 pages",
+        "Hébergement",
+        "Nom de domaine à votre nom",
+        "Connexion sécurisée",
+        "Sauvegardes",
+        "Mises à jour",
+        "Petites modifications (textes, photos, horaires)"
+      ],
+      "after12Months": "Sans engagement, résiliable avec un préavis d'un mois. Vous gardez votre site et votre nom de domaine.",
+      "earlyTermination": "Si vous arrêtez pendant les 12 premiers mois, les mois restants restent dus.",
+      "notes": [
+        "Le mot « offerte » n'est jamais donné seul : toujours avec « puis 49 €/mois, engagement de 12 mois »."
+      ]
+    },
+    "integration-ia": {
+      "id": "integration-ia",
+      "name_fr": "Intégration de l'IA dans votre entreprise",
+      "name_en": "AI integration for your business",
+      "summary_fr": "Sur devis après un diagnostic gratuit de 20 min. Serveur et code à vous.",
+      "summary_en": "Quote after a free 20-minute diagnostic. Server and code stay yours.",
+      "price": {
+        "display": "sur_devis",
+        "neverShowAmount": true
+      },
+      "includes": [
+        "Audit de vos process",
+        "Proposition claire, avec prix et gain visé",
+        "Installation sur serveur privé",
+        "Formation de votre équipe"
+      ],
+      "notes": [
+        "Aucun montant ni fourchette ne doit être inventé ou cité pour cette offre."
+      ]
+    },
+    "application-sur-mesure": {
+      "id": "application-sur-mesure",
+      "name_fr": "Application web sur mesure",
+      "name_en": "Custom web application",
+      "summary_fr": "Sur devis (espace client, réservation, tableau de bord).",
+      "summary_en": "Quote-based (client area, booking, dashboard).",
+      "price": {
+        "display": "sur_devis"
+      },
+      "includes": [
+        "Espace client",
+        "Réservation",
+        "Tableau de bord"
+      ],
+      "notes": [
+        "Pas de « création offerte » pour cette offre."
+      ]
+    },
+    "audit-gratuit": {
+      "id": "audit-gratuit",
+      "name_fr": "Audit / diagnostic gratuit",
+      "name_en": "Free diagnostic",
+      "summary_fr": "20 minutes, gratuit, sans engagement.",
+      "summary_en": "20 minutes, free, no commitment.",
+      "price": {
+        "display": "gratuit",
+        "durationMinutes": 20,
+        "commitment": "sans engagement"
+      },
+      "includes": [
+        "Vous montrez une tâche qui vous ralentit",
+        "Toma indique si l'IA (ou une autre piste) peut aider"
+      ]
+    }
+  }
+}
