@@ -77,7 +77,7 @@ See [`.env.example`](.env.example). In production the process refuses to start w
 
 Point `LLM_BASE_URL` at Groq, OpenRouter, OpenAI, or any compatible gateway.
 
-**Honest note:** this assistant does **not** host the LLM on the small VPS (1 vCPU / 4 GB shared). A tiny local model would be slow, weak at French + tool calls, and would starve other sites. The VPS runs only the ~100–200 MB Node service and a few MB of index. Visitor messages go to the AI provider — knowledge is public; say so on the privacy page (see `docs/PRIVACY-TODO.md`). Do not describe this chatbot as running on a “private server.”
+**Honest note:** the LLM is not hosted on the same small VPS as the website. A local model would be slow, weak at French + tool calling, and would compete for RAM/CPU with other services. This app is only the HTTP API + in-memory index; chat text goes to the configured AI provider. Knowledge is public — say so on the privacy page (`docs/PRIVACY-TODO.md`). Do not describe this chatbot as running on a “private server.”
 
 ## Sentry Agent Tracing
 

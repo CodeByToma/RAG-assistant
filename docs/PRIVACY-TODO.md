@@ -1,43 +1,31 @@
-# Privacy checklist — assistant ↔ codebytoma.fr/confidentialite
+# Privacy alignment checklist
 
-Align the **public assistant** with the main site privacy page. This is an internal checklist, not legal advice.
-
-Public reference: [https://codebytoma.fr/confidentialite](https://codebytoma.fr/confidentialite)
+Checklist to keep the public assistant aligned with [codebytoma.fr/confidentialite](https://codebytoma.fr/confidentialite). Not legal advice.
 
 ## Data processed
 
 | Data | Where | Notes |
 | --- | --- | --- |
-| Chat message text | LLM provider (Groq or other OpenAI-compatible API) | Transient processing; avoid personal data in UI copy. |
-| Technical logs / traces | Sentry (if `SENTRY_DSN` set) | GenAI inputs/outputs enabled for demo — **public questions only**. |
-| Visitor rate-limit key | In-memory HMAC(IP) | IP not stored raw when `VISITOR_HASH_SECRET` is set. |
-| Conversation id | Response JSON + optional client storage | Opaque UUID; no account system. |
+| Chat message text | LLM provider (OpenAI-compatible API, e.g. Groq) | Ask visitors not to enter personal data |
+| Traces (optional) | Sentry when `SENTRY_DSN` is set | GenAI inputs/outputs may be recorded for Agent Tracing demos |
+| Rate-limit key | In-memory HMAC of the IP | Raw IP is not sent to Sentry |
+| Conversation id | Client + API response | Opaque UUID, no accounts |
 
-## UI / widget
+## Already in this repo
 
-- [x] FR/EN notice in widget and demo (“avoid personal data…”).
-- [ ] Link to `/confidentialite` from widget footer if not already on parent page.
-- [ ] Same wording as site policy on **subprocessors** (LLM + Sentry) once listed on `.fr`.
+- [x] Bilingual privacy notice on the demo page and widget
+- [x] Knowledge limited to public marketing content (`docs/SOURCE_OF_TRUTH.md`)
+- [x] Sentry configured without shipping raw IPs (`setUser` uses a hash)
 
-## Site policy updates (codebytoma.fr)
+## Update on codebytoma.fr `/confidentialite`
 
-- [ ] Add **assistant.codebytoma.fr** as a distinct service if cookies/trackers differ from main site.
-- [ ] Mention **chat content** sent to AI provider and optional **error/performance monitoring**.
-- [ ] Retention: state that chat is not used to build marketing profiles (true for current design).
-- [ ] Contact: `contact@codebytoma.fr` for rights requests.
+- [ ] Mention `assistant.codebytoma.fr`
+- [ ] Name the AI provider and Sentry as processors / tools used by the assistant
+- [ ] Retention / purpose: chat is not used for marketing profiles
+- [ ] Rights contact remains `contact@codebytoma.fr`
 
-## Technical hardening
+## Before scaling traffic
 
-- [x] `sendDefaultPii: false` in Sentry.
-- [ ] Review Sentry data scrubbing rules in project settings (strip emails/phones if users ignore guidance).
-- [ ] Revisit `dataCollection.genAI.inputs/outputs` before full production — may reduce to errors-only.
-- [ ] Document DPA / SCCs with LLM vendor if required for your jurisdiction.
-
-## Knowledge base
-
-- [x] Only public marketing content in `knowledge/` (see SOURCE_OF_TRUTH).
-- [ ] Re-run `npm run ingest` after any privacy-relevant page change on `.fr`.
-
-## EN summary
-
-The assistant processes chat messages through a third-party LLM and may record traces in Sentry. Users should not submit personal data. Update the main privacy policy to name the assistant subdomain, subprocessors, and retention. Tune Sentry GenAI capture before scaling traffic.
+- [ ] Review Sentry scrubbing (emails / phone numbers)
+- [ ] Decide whether GenAI input/output capture stays on outside contest demos
+- [ ] Re-run `npm run ingest` after privacy-related copy changes on the main site

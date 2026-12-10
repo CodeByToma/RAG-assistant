@@ -1,12 +1,12 @@
-# Article / demo notes (maintainers)
+# Notes for the #sentrychallenge article
 
-Bullets for blog posts, contest submissions, or conference demos about this repo.
+Outline for the English [dev.to](https://dev.to) write-up. Fill screenshots after a real bench run.
 
 ## Story arc
 
-- **Problem**: Visitors ask repetitive questions about offers; only public facts should be cited (no invented pricing).
-- **Approach**: Small Hono service + committed knowledge + BM25 (optional embeddings) + tool-using agent + guardrails.
-- **Ops**: Single container on existing VPS, Nginx reverse proxy, GitHub Actions → GHCR → SSH deploy (same pattern as [protocols.codebytoma.fr](https://protocols.codebytoma.fr)).
+- **Problem**: Visitors ask about offers; answers must stay grounded (no invented pricing).
+- **Approach**: Small Hono service + public Markdown knowledge + BM25 + tool-using agent + guardrails.
+- **Ops**: One Docker container behind Nginx; GitHub Actions builds to GHCR and deploys over SSH (same pattern as [protocols](https://protocols.codebytoma.fr)).
 
 ## Talking points
 

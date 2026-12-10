@@ -1,80 +1,69 @@
-# Déploiement — assistant CodeByToma (rag-assistant)
+# Déploiement (VPS)
 
-Guide simple pour la **première** mise en place sur le VPS. Les mises à jour suivantes se font par `git push` sur `main` (GitHub Actions s’occupe du reste).
+Première installation sur un VPS Linux avec Docker, Nginx et Certbot.  
+Les déploiements suivants : merge sur `main` → GitHub Actions (build image GHCR + SSH).
 
-**Placeholders** : remplace `<IP_DU_VPS>` et `<UTILISATEUR>` par tes valeurs (ex. utilisateur SSH `toma`).
+Remplace les placeholders `<IP_DU_VPS>` et `<UTILISATEUR>` (compte SSH non-root sur le serveur).
 
 ## 1. DNS
 
-- Chez Hostinger (ou ton registrar), ajoute un enregistrement **A** :
-  - `assistant` → `<IP_DU_VPS>`
-- **Ne modifie pas** les MX, TXT (SPF, DMARC), clés DKIM, `autodiscover`, etc. : l’e-mail `contact@codebytoma.fr` en dépend.
-- Attends la propagation DNS avant Certbot.
+Crée un enregistrement **A** : `assistant` → `<IP_DU_VPS>`.
 
-## 2. Dossier application sur le VPS
+Ne touche pas aux enregistrements mail (MX, SPF, DKIM, DMARC, autodiscover) du domaine principal.
+
+## 2. Répertoire applicatif
 
 ```bash
 sudo mkdir -p /opt/rag-assistant
 sudo chown <UTILISATEUR>:<UTILISATEUR> /opt/rag-assistant
 ```
 
-Le workflow GitHub copiera `docker-compose.prod.yml` et `deploy/scripts/` à chaque déploiement.
+Le workflow de déploiement y copie `docker-compose.prod.yml` et `deploy/scripts/`.
 
-## 3. Fichier `.env` (secrets)
+## 3. Secrets (`.env`)
 
-Sur le VPS, dans `/opt/rag-assistant/.env` :
+Sur le serveur uniquement (`/opt/rag-assistant/.env`) :
 
-- Copie depuis `.env.example` du dépôt.
-- Renseigne `LLM_API_KEY`, `VISITOR_HASH_SECRET`, `SENTRY_DSN` (optionnel), etc.
-- **Jamais** dans Git.
+1. Partir de [`.env.example`](.env.example)
+2. Renseigner au minimum `LLM_API_KEY`, `VISITOR_HASH_SECRET`, `ALLOWED_ORIGINS`
+3. `chmod 600 /opt/rag-assistant/.env`
 
-```bash
-chmod 600 /opt/rag-assistant/.env
-```
+Ce fichier ne doit jamais être commité.
 
-## 4. Sudoers (script de déploiement)
+## 4. Sudoers (déploiement SSH)
 
-Pour que le workflow SSH puisse redémarrer les conteneurs sans mot de passe :
+Autoriser uniquement le script de déploiement (adapter `<UTILISATEUR>`) :
 
 ```bash
 sudo visudo -f /etc/sudoers.d/rag-assistant-deploy
 ```
 
-Contenu type (adapter `<UTILISATEUR>`) :
-
 ```
 <UTILISATEUR> ALL=(root) NOPASSWD: /opt/rag-assistant/deploy/scripts/remote-deploy.sh
 ```
 
-## 5. Nginx + Certbot
+## 5. Nginx + TLS
 
-1. Copie `deploy/nginx/assistant.codebytoma.fr.conf` vers `/etc/nginx/sites-available/assistant.codebytoma.fr`.
-2. Ajoute la zone de rate limit dans `http {}` (voir le commentaire en tête du fichier), par ex. `/etc/nginx/conf.d/assistant-rate-limit.conf`.
-3. Active le site : lien symbolique dans `sites-enabled/`.
-4. `sudo nginx -t` puis `sudo systemctl reload nginx`.
-5. Premier certificat : `sudo certbot --nginx -d assistant.codebytoma.fr --redirect` (ajoute `www` si besoin).
+1. Installer la conf [`deploy/nginx/assistant.codebytoma.fr.conf`](deploy/nginx/assistant.codebytoma.fr.conf)
+2. Ajouter la zone `limit_req` indiquée en tête de ce fichier
+3. `nginx -t` puis recharger Nginx
+4. Certificat : `certbot --nginx -d assistant.codebytoma.fr --redirect`
 
-Le conteneur écoute **uniquement** `127.0.0.1:3002` → Nginx expose le HTTPS public. **Ne pas** ouvrir de port applicatif dans UFW / pare-feu Hostinger.
+Le conteneur écoute seulement `127.0.0.1:3002`. Ne publie pas le port applicatif sur `0.0.0.0`.
 
-## 6. GitHub — organisation CodeByToma
+## 6. GitHub
 
-- Secrets d’org : `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY` — policy **Selected repositories**, inclure ce dépôt.
-- **Secret scanning** et alertes activées sur le dépôt.
-- Branche **`main` protégée** (reviews / checks selon ta politique).
-- Sur le VPS : connexion GHCR déjà faite une fois (`sudo docker login ghcr.io`).
+- Secrets d’organisation : `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY` (restreints à ce dépôt)
+- Secret scanning + protection de la branche `main`
+- Sur le VPS : login GHCR une fois (`docker login ghcr.io`)
 
 ## 7. Premier déploiement
 
-1. Vérifie que `data/index.json` est à jour (`npm run ingest` en local, commit si nécessaire).
-2. Push sur `main` → workflow **Deploy** : build image, push `ghcr.io/codebytoma/rag-assistant:latest`, SSH + `remote-deploy.sh`.
+1. `data/index.json` à jour (`npm run ingest` si la base a changé)
+2. Merge / push sur `main` → workflow **Deploy**
 
-## Risques à avoir en tête
+## Précautions
 
-| Risque | Conseil |
-| --- | --- |
-| DNS / firewall | Mauvaise règle = site ou SSH inaccessible ; garder une 2ᵉ session SSH ouverte pendant les tests. |
-| MX / mail | Ne pas toucher aux enregistrements mail lors des changements DNS. |
-| Docker et UFW | Sans binding `127.0.0.1`, un port publié contourne le firewall. |
-| Secrets | `.env` chmod 600 ; rien de sensible dans les logs. |
-
-Support : contact@codebytoma.fr
+- Garder une seconde session SSH ouverte pendant les tests firewall / Nginx
+- Ne pas casser le DNS mail en même temps que le sous-domaine `assistant`
+- Binding Docker sur `127.0.0.1` uniquement (évite de contourner le firewall)
