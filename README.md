@@ -1,136 +1,88 @@
-# CodeByToma RAG Assistant
+# RAG Assistant
 
 [![CI](https://github.com/CodeByToma/RAG-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/CodeByToma/RAG-assistant/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
+[![Node](https://img.shields.io/badge/node-%E2%89%A522-brightgreen.svg)](package.json)
 
-<!-- DEMO_SCREENSHOT: replace with a GIF or screenshot of the demo page -->
-> **Placeholder image** — drop a demo GIF/screenshot here before publishing.
+Chatbot public pour [codebytoma.fr](https://codebytoma.fr) — réponses à partir des pages du site, outils tracés avec **Sentry Agent Tracing**, widget en une ligne.
 
-Public RAG assistant for [CodeByToma](https://codebytoma.fr): answers from public knowledge only, with **Sentry Agent Tracing**, bilingual FR/EN UI, and an embeddable widget.
+**[Démo en ligne](https://assistant.codebytoma.fr)** · **[Intégration widget](docs/INTEGRATION.md)** · **[Traces Sentry](docs/SENTRY.md)** · [#sentrychallenge](https://dev.to/t/sentrychallenge)
 
-- **Live demo:** https://assistant.codebytoma.fr  
-- **Challenge:** [Sentry Agent Tracing Challenge](https://dev.to/challenges) (`#sentrychallenge`)
+<!-- Remplace par une capture / GIF de la démo
+![Demo](docs/assets/demo.gif)
+-->
 
-## What it is
-
-A small Node.js service (Hono + Vercel AI SDK) that:
-
-1. Retrieves short Markdown excerpts with **BM25** (optional embeddings)
-2. Calls three **read-only tools** (`search_knowledge`, `get_offer_details`, `get_contact_info`)
-3. Applies **output guardrails** (no invented prices, careful GDPR wording)
-4. Emits **Sentry Agent Tracing** spans for model calls, tools, tokens, and conversations
-
-Built for TPE/PME visitors on the website, and for a technical English-speaking audience on GitHub / dev.to.
-
-## Architecture
-
-```mermaid
-flowchart LR
-  Visitor -->|widget / demo| Hono
-  Hono -->|rate limit + validate| Agent
-  Agent -->|generateText + tools| LLM["OpenAI-compatible LLM (Groq by default)"]
-  Agent --> Tools
-  Tools --> BM25["In-memory BM25 index"]
-  Agent --> Guardrails
-  Agent --> Sentry["Sentry Agent Tracing"]
-  Hono --> Sentry
+```text
+Visiteur  →  Hono API  →  Agent (tools)  →  LLM OpenAI-compatible (Groq…)
+                ↓              ↓
+           rate limit     BM25 (+ embeddings optionnels)
+                ↓              ↓
+            Sentry ←—— guardrails (prix, formulations)
 ```
 
-## Features
+## Stack
 
-- Bilingual demo page + one-line embeddable widget (Shadow DOM)
-- Lightweight RAG: BM25 by default; optional vector fusion when `EMBEDDING_*` is set
-- Three tools with structured errors (no crash loops in optimized mode)
-- Guardrails: price inventing, incomplete “free” claims, “GDPR compliant” wording
-- Per-visitor + global rate limits; CORS allow-list; hashed visitor IDs
-- `RAG_MODE=unoptimized|optimized` for a real before/after Sentry story (see `docs/bench-results.md`)
+`Node 22+` · `Hono` · `Vercel AI SDK` · `BM25` maison · `@sentry/node` · Docker `256MB`
 
-## Quick start
+Pas de base vectorielle, pas de Next.js. ~15 fichiers Markdown → `data/index.json` en mémoire.
+
+## Démarrage
 
 ```bash
 cp .env.example .env
+# mets LLM_API_KEY (ex. clé Groq : https://console.groq.com)
 npm ci
-npm test          # no API key required
-npm run ingest:check
-```
-
-With a Groq (or other OpenAI-compatible) key in `.env`:
-
-```bash
 npm run dev
-# open http://localhost:3000
 ```
 
-## Configuration
+→ http://localhost:3000
 
-See [`.env.example`](.env.example). In production the process refuses to start without `LLM_API_KEY`, `VISITOR_HASH_SECRET`, and `ALLOWED_ORIGINS`.
-
-| Variable | Role |
-| --- | --- |
-| `LLM_BASE_URL` / `LLM_API_KEY` / `LLM_MODEL` | Any OpenAI-compatible chat API (default Groq + `llama-3.3-70b-versatile`) |
-| `EMBEDDING_*` | Optional; leave empty for BM25-only (Groq has no embeddings API) |
-| `RAG_MODE` | `optimized` (default) or `unoptimized` (benchmark only — never from visitor requests) |
-| `SENTRY_DSN` | Empty = Sentry disabled; app still runs |
-| `RATE_LIMIT_*` / `GLOBAL_DAILY_REQUEST_CAP` | Protect the free API tier |
-
-## Choosing an LLM
-
-Point `LLM_BASE_URL` at Groq, OpenRouter, OpenAI, or any compatible gateway.
-
-**Honest note:** the LLM is not hosted on the same small VPS as the website. A local model would be slow, weak at French + tool calling, and would compete for RAM/CPU with other services. This app is only the HTTP API + in-memory index; chat text goes to the configured AI provider. Knowledge is public — reflect that on the site privacy page. Do not describe this chatbot as running on a “private server.”
-
-## Sentry Agent Tracing
-
-Instrumented with `@sentry/node` ≥ 11.26 (`vercelAIIntegration` is default when tracing is on):
-
-- Model calls, tool executions, token usage, latency
-- `Sentry.setConversationId` + hashed `setUser` for the Conversations view
-- 100% sampling on `/api/chat` and `bench.*`; health checks unsampled
-- Tags: `rag_mode`, `llm_model`, `locale`, `guardrail`
-
-Details and how to read a trace: [`docs/SENTRY.md`](docs/SENTRY.md).  
-Before/after numbers: [`docs/bench-results.md`](docs/bench-results.md) (filled by `npm run bench -- --mode both`).
-
-## Testing
+Sans clé API :
 
 ```bash
-npm run lint
-npm run typecheck
 npm test
-npm run ingest:check
+```
+
+## Ce qu’il fait
+
+- Cherche dans la doc publique (BM25 ; embeddings si `EMBEDDING_*` est renseigné)
+- 3 outils : `search_knowledge`, `get_offer_details`, `get_contact_info`
+- Garde-fous : pas de prix inventé, pas de « création offerte » sans le 49 € / 12 mois
+- FR / EN selon le visiteur
+- Widget Shadow DOM :  
+  `<script src="https://assistant.codebytoma.fr/widget.js" defer></script>`
+- Modes `optimized` / `unoptimized` pour comparer tokens & outils dans Sentry  
+  (`npm run bench -- --mode both` → [`docs/bench-results.md`](docs/bench-results.md))
+
+## Config
+
+Le détail est dans [`.env.example`](.env.example). En pratique :
+
+| | |
+| --- | --- |
+| `LLM_*` | API chat (défaut Groq + `llama-3.3-70b-versatile`) |
+| `SENTRY_DSN` | vide = pas de Sentry |
+| `EMBEDDING_*` | optionnel (sinon BM25 seul) |
+| `RATE_LIMIT_*` | limite par visiteur + plafond global |
+
+Le LLM n’est **pas** hébergé sur le petit VPS : seul ce service + l’index tournent dessus. Les messages partent chez le fournisseur d’IA (à dire sur la page confidentialité).
+
+## Scripts utiles
+
+```bash
+npm test                 # offline
+npm run ingest           # rebuild data/index.json
+npm run ingest:check     # CI
+npm run bench -- --mode both
 npm run build
 ```
 
-Tests never call a real LLM. Live checks (optional):
+## Deploy
 
-```bash
-npm run eval
-npm run bench -- --mode both
-```
+Image `ghcr.io/codebytoma/rag-assistant` · compose prod sur `127.0.0.1:3002` · workflow org sur `main`.
 
-## Deploying
+Fichiers : [`docker-compose.prod.yml`](docker-compose.prod.yml) · [`deploy/nginx/`](deploy/nginx/) · [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 
-- Image: `ghcr.io/codebytoma/rag-assistant:latest`
-- Compose: [`docker-compose.prod.yml`](docker-compose.prod.yml) (binds `127.0.0.1:3002` only)
-- CI deploy: [`CodeByToma/.github` reusable workflow](https://github.com/CodeByToma/.github) on push to `main`
-- Nginx sample: [`deploy/nginx/assistant.codebytoma.fr.conf`](deploy/nginx/assistant.codebytoma.fr.conf)
-- Widget: [`docs/INTEGRATION.md`](docs/INTEGRATION.md)
+## Licence
 
-Private local notes (gitignored): `DEPLOIEMENT.md`, `docs/PRIVACY-TODO.md`, `docs/ARTICLE_NOTES.md`.
-
-## Security & privacy
-
-- No secrets in git (`.env`, `.cursor/` ignored)
-- Tools are read-only; no arbitrary URLs or code execution
-- Visitor IPs are HMAC-hashed before Sentry
-- Demo/widget privacy notice is bilingual; update `codebytoma.fr/confidentialite` when you go live
-
-## Roadmap
-
-- Streaming responses (after guardrails strategy for partial text)
-- Optional embeddings by default when a free embedding endpoint is available
-- Widget theming options for host sites
-
-## License
-
-MIT © CodeByToma
+MIT — [CodeByToma](https://codebytoma.fr)
