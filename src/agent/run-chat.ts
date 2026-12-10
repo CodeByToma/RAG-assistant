@@ -143,7 +143,7 @@ export async function runChat(input: RunChatInput): Promise<RunChatResult> {
         tools,
         stopWhen: isStepCount(optimized ? 4 : 12),
         temperature: 0.2,
-        maxOutputTokens: optimized ? 400 : undefined,
+        maxOutputTokens: optimized ? 220 : undefined,
         abortSignal: controller.signal,
         // AI SDK v7 TelemetryOptions: functionId + record flags (no metadata field).
         // Conversation/user context is set via Sentry.setConversationId / setUser / setTag.

@@ -2,7 +2,7 @@
   const i18n = {
     fr: {
       title: 'Posez votre question.',
-      subtitle: 'BotByToma répond à partir des pages CodeByToma — sans inventer de prix.',
+      subtitle: 'BotByToma répond à partir des pages CodeByToma.',
       status: 'En ligne',
       send: 'Envoyer',
       placeholder: 'Demandez à BotByToma…',
@@ -25,7 +25,7 @@
     },
     en: {
       title: 'Ask anything.',
-      subtitle: 'BotByToma answers from CodeByToma’s pages — never invents prices.',
+      subtitle: 'BotByToma answers from CodeByToma’s pages.',
       status: 'Online',
       send: 'Send',
       placeholder: 'Ask BotByToma…',
