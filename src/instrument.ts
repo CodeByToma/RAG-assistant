@@ -12,10 +12,9 @@ Sentry.init({
   enabled: Boolean(dsn),
   environment: process.env.SENTRY_ENVIRONMENT ?? 'development',
   release: process.env.SENTRY_RELEASE || undefined,
-  // Logs are on by default in recent SDKs; keep explicit for clarity.
-  enableLogs: true,
   // Prefer dataCollection over deprecated sendDefaultPii (SDK v11).
   // GenAI I/O on for the contest (public knowledge + privacy notice).
+  // Logs: use Sentry.logger.* (on by default in current @sentry/node).
   dataCollection: {
     genAI: { inputs: true, outputs: true },
   },
