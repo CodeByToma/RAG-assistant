@@ -2,6 +2,7 @@
  * Strict request validation for POST /api/chat.
  */
 import { z } from 'zod';
+import { normalizeUserText } from './sanitize.js';
 
 const UUID_V4 =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -14,24 +15,26 @@ const noControlChars = (s: string) => {
   return true;
 };
 
+const SafeText = (max: number) =>
+  z
+    .string()
+    .min(1)
+    .max(max)
+    .transform((s) => normalizeUserText(s))
+    .refine((s) => s.length >= 1, { message: 'empty after normalization' })
+    .refine((s) => s.length <= max, { message: `max ${max} characters` })
+    .refine(noControlChars, { message: 'control characters not allowed' });
+
 export const HistoryItemSchema = z
   .object({
     role: z.enum(['user', 'assistant']),
-    content: z
-      .string()
-      .min(1)
-      .max(1000)
-      .refine(noControlChars, { message: 'control characters not allowed' }),
+    content: SafeText(1000),
   })
   .strict();
 
 export const ChatRequestSchema = z
   .object({
-    message: z
-      .string()
-      .min(1)
-      .max(500)
-      .refine(noControlChars, { message: 'control characters not allowed' }),
+    message: SafeText(500),
     history: z.array(HistoryItemSchema).max(8).default([]),
     conversationId: z.string().regex(UUID_V4, 'conversationId must be a UUID v4'),
     locale: z.enum(['fr', 'en']).optional(),
@@ -53,4 +56,10 @@ export function parseChatBody(raw: unknown):
     };
   }
   return { ok: true, data: parsed.data };
+}
+
+export function isJsonContentType(header: string | undefined): boolean {
+  if (!header) return false;
+  const base = header.split(';')[0]?.trim().toLowerCase() ?? '';
+  return base === 'application/json';
 }

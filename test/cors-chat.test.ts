@@ -78,6 +78,65 @@ describe('CORS + /api/chat', () => {
     const app = createApp();
     const res = await app.request('/api/health');
     expect(await res.json()).toEqual({ status: 'ok' });
+    expect(res.headers.get('x-content-type-options')).toBe('nosniff');
+  });
+
+  it('rejects non-JSON content-type', async () => {
+    const app = createApp({ limiter: new RateLimiter(100, 100, 1000) });
+    const res = await app.request('/api/chat', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'text/plain',
+        Origin: 'https://codebytoma.fr',
+      },
+      body: '{"message":"x"}',
+    });
+    expect(res.status).toBe(415);
+  });
+
+  it('rejects concurrent in-flight chat for same visitor', async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((r) => {
+      release = r;
+    });
+    let entered!: () => void;
+    const started = new Promise<void>((r) => {
+      entered = r;
+    });
+    runChatMock.mockImplementationOnce(async (input: { conversationId: string }) => {
+      entered();
+      await gate;
+      return {
+        answer: 'ok',
+        sources: [],
+        conversationId: input.conversationId,
+        guardrail: 'ok' as const,
+        steps: 1,
+        toolErrors: 0,
+        offerToolCalled: false,
+      };
+    });
+
+    const app = createApp({ limiter: new RateLimiter(100, 100, 1000) });
+    const body = JSON.stringify({
+      message: 'Bonjour',
+      history: [],
+      conversationId,
+      locale: 'fr',
+    });
+    const headers = {
+      'Content-Type': 'application/json',
+      Origin: 'https://codebytoma.fr',
+    };
+
+    const first = app.request('/api/chat', { method: 'POST', headers, body });
+    await started;
+    const second = await app.request('/api/chat', { method: 'POST', headers, body });
+    expect(second.status).toBe(429);
+    const secondBody = (await second.json()) as { error: string };
+    expect(secondBody.error).toBe('too_many_inflight');
+    release();
+    expect((await first).status).toBe(200);
   });
 
   it('chats end-to-end with mocked runChat and sets conversation id before runChat', async () => {

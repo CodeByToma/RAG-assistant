@@ -6,7 +6,7 @@
 
 Chatbot public pour [codebytoma.fr](https://codebytoma.fr) — réponses à partir des pages du site, outils tracés avec **Sentry Agent Tracing**, widget en une ligne.
 
-**[Démo en ligne](https://assistant.codebytoma.fr)** · **[Intégration widget](docs/INTEGRATION.md)** · **[Traces Sentry](docs/SENTRY.md)** · [#sentrychallenge](https://dev.to/t/sentrychallenge)
+**[Démo en ligne](https://assistant.codebytoma.fr)** · **[Intégration widget](docs/INTEGRATION.md)** · **[Sécurité](docs/SECURITY.md)** · **[Traces Sentry](docs/SENTRY.md)** · [#sentrychallenge](https://dev.to/t/sentrychallenge)
 
 <!-- Remplace par une capture / GIF de la démo
 ![Demo](docs/assets/demo.gif)

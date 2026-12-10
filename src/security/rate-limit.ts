@@ -4,12 +4,15 @@
 
 export type RateLimitDecision =
   | { ok: true }
-  | { ok: false; retryAfterSec: number; reason: 'minute' | 'day' | 'global' };
+  | { ok: false; retryAfterSec: number; reason: 'burst' | 'minute' | 'day' | 'global' };
 
 type Bucket = {
+  burstHits: number[];
   minuteHits: number[];
   dayHits: number[];
 };
+
+const BURST_WINDOW_MS = 10_000;
 
 export class RateLimiter {
   private visitors = new Map<string, Bucket>();
@@ -20,6 +23,8 @@ export class RateLimiter {
     private readonly perMinute: number,
     private readonly perDay: number,
     private readonly globalDailyCap: number,
+    /** Max requests in a 10s window (stops parallel hammering). */
+    private readonly perBurst = 3,
   ) {}
 
   check(visitorKey: string, now = Date.now()): RateLimitDecision {
@@ -37,13 +42,22 @@ export class RateLimiter {
 
     let bucket = this.visitors.get(visitorKey);
     if (!bucket) {
-      bucket = { minuteHits: [], dayHits: [] };
+      bucket = { burstHits: [], minuteHits: [], dayHits: [] };
       this.visitors.set(visitorKey, bucket);
     }
 
+    bucket.burstHits = prune(bucket.burstHits, now - BURST_WINDOW_MS);
     bucket.minuteHits = prune(bucket.minuteHits, now - 60_000);
     bucket.dayHits = prune(bucket.dayHits, now - 86_400_000);
 
+    if (bucket.burstHits.length >= this.perBurst) {
+      const oldest = bucket.burstHits[0] ?? now;
+      return {
+        ok: false,
+        retryAfterSec: Math.max(1, Math.ceil((oldest + BURST_WINDOW_MS - now) / 1000)),
+        reason: 'burst',
+      };
+    }
     if (bucket.minuteHits.length >= this.perMinute) {
       const oldest = bucket.minuteHits[0] ?? now;
       return {
@@ -61,6 +75,7 @@ export class RateLimiter {
       };
     }
 
+    bucket.burstHits.push(now);
     bucket.minuteHits.push(now);
     bucket.dayHits.push(now);
     this.globalDayHits.push(now);
@@ -85,9 +100,14 @@ export class RateLimiter {
     this.lastCleanup = now;
     this.globalDayHits = prune(this.globalDayHits, now - 86_400_000);
     for (const [key, bucket] of this.visitors) {
+      bucket.burstHits = prune(bucket.burstHits, now - BURST_WINDOW_MS);
       bucket.minuteHits = prune(bucket.minuteHits, now - 60_000);
       bucket.dayHits = prune(bucket.dayHits, now - 86_400_000);
-      if (bucket.minuteHits.length === 0 && bucket.dayHits.length === 0) {
+      if (
+        bucket.burstHits.length === 0 &&
+        bucket.minuteHits.length === 0 &&
+        bucket.dayHits.length === 0
+      ) {
         this.visitors.delete(key);
       }
     }

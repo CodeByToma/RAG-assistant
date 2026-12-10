@@ -14,6 +14,8 @@ import {
 } from './guardrails.js';
 import { getSystemPrompt, type RagMode } from './prompts.js';
 import { createAgentTools } from './tools.js';
+import { INJECTION_REMINDER, looksLikePromptInjection } from '../security/injection.js';
+import { sanitizeAssistantText, sanitizeSources } from '../security/sanitize.js';
 
 export type ChatMessage = { role: 'user' | 'assistant'; content: string };
 
@@ -110,6 +112,9 @@ export async function runChat(input: RunChatInput): Promise<RunChatResult> {
   Sentry.setTag('llm_model', cfg.LLM_MODEL);
   if (input.locale) Sentry.setTag('locale', input.locale);
 
+  const injectionSuspected = looksLikePromptInjection(input.message);
+  Sentry.setTag('prompt_injection_suspected', injectionSuspected ? 'yes' : 'no');
+
   const provider = createOpenAICompatible({
     name: 'llm',
     baseURL: cfg.LLM_BASE_URL,
@@ -129,8 +134,11 @@ export async function runChat(input: RunChatInput): Promise<RunChatResult> {
   ];
 
   const runOnce = async (extraSystem?: string) => {
-    const system = extraSystem
-      ? `${getSystemPrompt(mode)}\n\n${extraSystem}`
+    const extras = [injectionSuspected ? INJECTION_REMINDER : '', extraSystem ?? '']
+      .filter(Boolean)
+      .join('\n\n');
+    const system = extras
+      ? `${getSystemPrompt(mode)}\n\n${extras}`
       : getSystemPrompt(mode);
 
     const controller = new AbortController();
@@ -211,8 +219,8 @@ export async function runChat(input: RunChatInput): Promise<RunChatResult> {
     : undefined;
 
   return {
-    answer,
-    sources: extractSources(steps),
+    answer: sanitizeAssistantText(answer),
+    sources: sanitizeSources(extractSources(steps)),
     conversationId: input.conversationId,
     guardrail,
     usage,

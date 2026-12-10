@@ -56,8 +56,10 @@ Same port `3000`; use the compose file’s `.env` for keys.
 
 ## Rate limits (defense in depth)
 
-- **Application**: `RATE_LIMIT_PER_MINUTE`, `RATE_LIMIT_PER_DAY`, `GLOBAL_DAILY_REQUEST_CAP` in `.env`.
+- **Application**: burst (10s) + `RATE_LIMIT_PER_MINUTE`, `RATE_LIMIT_PER_DAY`, `GLOBAL_DAILY_REQUEST_CAP`, plus 1 in-flight `/api/chat` per visitor.
 - **Nginx** (production): `limit_req` on `/api/chat` (~30 req/min/IP) — see `deploy/nginx/assistant.codebytoma.fr.conf`.
+
+Full threat model and OWASP mapping: [`SECURITY.md`](SECURITY.md).
 
 ## Privacy copy
 

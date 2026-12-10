@@ -149,27 +149,30 @@
     if (sources && sources.length) {
       const s = document.createElement('div');
       s.className = 'sources';
-      s.innerHTML = sources
-        .map(
-          (x) =>
-            `<a href="${encodeURI(x.url)}" target="_blank" rel="noopener">${escapeHtml(x.title)}</a>`,
-        )
-        .join('');
-      div.appendChild(s);
+      for (const x of sources) {
+        if (!x || typeof x.url !== 'string' || typeof x.title !== 'string') continue;
+        let safeUrl;
+        try {
+          const u = new URL(x.url);
+          if (u.protocol !== 'http:' && u.protocol !== 'https:') continue;
+          safeUrl = u.toString();
+        } catch {
+          continue;
+        }
+        const a = document.createElement('a');
+        a.href = safeUrl;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = x.title;
+        s.appendChild(a);
+      }
+      if (s.childNodes.length) div.appendChild(s);
     }
 
     row.appendChild(div);
     chatEl.appendChild(row);
     chatEl.scrollTop = chatEl.scrollHeight;
     return row;
-  }
-
-  function escapeHtml(s) {
-    return String(s)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
   }
 
   function autosize() {

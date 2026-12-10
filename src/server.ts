@@ -13,15 +13,17 @@ import { fileURLToPath } from 'node:url';
 import { runChat } from './agent/run-chat.js';
 import { getConfig, loadConfig } from './config.js';
 import { loadIndex } from './rag/search.js';
+import { InFlightGuard } from './security/concurrency.js';
+import { DEMO_CSP, securityHeaders } from './security/headers.js';
 import { RateLimiter } from './security/rate-limit.js';
-import { MAX_BODY_BYTES, parseChatBody } from './security/validate.js';
+import { isJsonContentType, MAX_BODY_BYTES, parseChatBody } from './security/validate.js';
 import { extractClientIp, hashVisitorId } from './security/visitor.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 /** Relative to process cwd — required by @hono/node-server serveStatic. */
 const publicRoot = './public';
 
-export function createApp(options?: { limiter?: RateLimiter }) {
+export function createApp(options?: { limiter?: RateLimiter; inFlight?: InFlightGuard }) {
   const cfg = getConfig();
   const limiter =
     options?.limiter ??
@@ -30,26 +32,25 @@ export function createApp(options?: { limiter?: RateLimiter }) {
       cfg.RATE_LIMIT_PER_DAY,
       cfg.GLOBAL_DAILY_REQUEST_CAP,
     );
+  const inFlight = options?.inFlight ?? new InFlightGuard(1);
 
   const app = new Hono();
 
-  app.use('*', async (c, next) => {
-    c.header('X-Content-Type-Options', 'nosniff');
-    c.header('Referrer-Policy', 'strict-origin-when-cross-origin');
-    await next();
-  });
+  app.use('*', securityHeaders);
 
   app.use(
     '/api/*',
     cors({
       origin: (origin) => {
-        if (!origin) return cfg.allowedOrigins[0] ?? '*';
+        // Browsers send Origin on cross-origin (and usually same-origin POST).
+        // Never reflect a default allowlist entry when Origin is absent.
+        if (!origin) return null;
         return cfg.allowedOrigins.includes(origin) ? origin : null;
       },
-      allowMethods: ['POST', 'OPTIONS'],
+      allowMethods: ['POST', 'OPTIONS', 'GET'],
       allowHeaders: ['Content-Type'],
       credentials: false,
-      maxAge: 86400,
+      maxAge: 600,
     }),
   );
 
@@ -69,6 +70,21 @@ export function createApp(options?: { limiter?: RateLimiter }) {
         ),
     }),
     async (c) => {
+      if (!isJsonContentType(c.req.header('content-type'))) {
+        return c.json(
+          { error: 'unsupported_media_type', message: 'Content-Type must be application/json.' },
+          415,
+        );
+      }
+
+      // Production: require an allowlisted Origin (blocks casual cross-site form abuse).
+      const origin = c.req.header('origin');
+      if (cfg.NODE_ENV === 'production') {
+        if (!origin || !cfg.allowedOrigins.includes(origin)) {
+          return c.json({ error: 'forbidden_origin', message: 'Origin not allowed.' }, 403);
+        }
+      }
+
       let raw: unknown;
       try {
         raw = await c.req.json();
@@ -78,7 +94,9 @@ export function createApp(options?: { limiter?: RateLimiter }) {
 
       const parsed = parseChatBody(raw);
       if (!parsed.ok) {
-        return c.json({ error: 'validation_error', message: parsed.error }, 400);
+        const message =
+          cfg.NODE_ENV === 'production' ? 'Invalid request.' : parsed.error;
+        return c.json({ error: 'validation_error', message }, 400);
       }
 
       let socketIp: string | undefined;
@@ -107,6 +125,19 @@ export function createApp(options?: { limiter?: RateLimiter }) {
         );
       }
 
+      if (!inFlight.tryAcquire(visitorId)) {
+        c.header('Retry-After', '2');
+        return c.json(
+          {
+            error: 'too_many_inflight',
+            message:
+              'Une requête est déjà en cours. / A request is already in progress.',
+            retryAfterSec: 2,
+          },
+          429,
+        );
+      }
+
       // Required for Sentry Conversations — set before any AI call.
       Sentry.setConversationId(parsed.data.conversationId);
       Sentry.setUser({ id: visitorId });
@@ -120,6 +151,7 @@ export function createApp(options?: { limiter?: RateLimiter }) {
           locale: parsed.data.locale,
         });
 
+        c.header('Cache-Control', 'no-store');
         return c.json({
           answer: result.answer,
           sources: result.sources,
@@ -128,7 +160,6 @@ export function createApp(options?: { limiter?: RateLimiter }) {
         });
       } catch (err) {
         Sentry.captureException(err);
-        // Dev: surface the real error in the server console (never in the client body).
         if (cfg.NODE_ENV !== 'production') {
           console.error('[/api/chat]', err);
         }
@@ -141,28 +172,27 @@ export function createApp(options?: { limiter?: RateLimiter }) {
           502,
         );
       } finally {
+        inFlight.release(visitorId);
         Sentry.setConversationId(null);
       }
     },
   );
 
-  app.use('/index.html', async (c, next) => {
-    c.header(
-      'Content-Security-Policy',
-      [
-        "default-src 'self'",
-        "script-src 'self'",
-        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-        "img-src 'self' data:",
-        "connect-src 'self'",
-        "font-src 'self' https://fonts.gstatic.com data:",
-        "frame-ancestors 'none'",
-        "base-uri 'self'",
-        "form-action 'self'",
-      ].join('; '),
-    );
+  // Explicit 405 for wrong methods on chat
+  app.all('/api/chat', (c) =>
+    c.json({ error: 'method_not_allowed', message: 'Use POST.' }, 405),
+  );
+
+  const withDemoCsp = async (
+    c: Parameters<typeof securityHeaders>[0],
+    next: () => Promise<void>,
+  ) => {
+    c.header('Content-Security-Policy', DEMO_CSP);
     await next();
-  });
+  };
+
+  app.use('/', withDemoCsp);
+  app.use('/index.html', withDemoCsp);
 
   app.use(
     '/*',
