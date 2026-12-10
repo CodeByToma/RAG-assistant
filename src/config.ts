@@ -19,7 +19,7 @@ const EnvSchema = z
     PORT: z.coerce.number().int().positive().default(3000),
     LLM_BASE_URL: z.string().url().default('https://api.groq.com/openai/v1'),
     LLM_API_KEY: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
-    LLM_MODEL: z.string().min(1).default('llama-3.3-70b-versatile'),
+    LLM_MODEL: z.string().min(1).default('qwen/qwen3.8-27b'),
     LLM_PRICE_IN_PER_MTOK: optionalFloat,
     LLM_PRICE_OUT_PER_MTOK: optionalFloat,
     EMBEDDING_BASE_URL: optionalUrl,

@@ -128,6 +128,10 @@ export function createApp(options?: { limiter?: RateLimiter }) {
         });
       } catch (err) {
         Sentry.captureException(err);
+        // Dev: surface the real error in the server console (never in the client body).
+        if (cfg.NODE_ENV !== 'production') {
+          console.error('[/api/chat]', err);
+        }
         return c.json(
           {
             error: 'chat_failed',

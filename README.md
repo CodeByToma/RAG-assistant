@@ -60,7 +60,7 @@ Le détail est dans [`.env.example`](.env.example). En pratique :
 
 | | |
 | --- | --- |
-| `LLM_*` | API chat (défaut Groq + `llama-3.3-70b-versatile`) |
+| `LLM_*` | API chat (défaut Groq + `qwen/qwen3.8-27b`) |
 | `SENTRY_DSN` | vide = pas de Sentry |
 | `EMBEDDING_*` | optionnel (sinon BM25 seul) |
 | `RATE_LIMIT_*` | limite par visiteur + plafond global |

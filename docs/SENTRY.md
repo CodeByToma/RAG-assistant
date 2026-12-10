@@ -59,7 +59,7 @@ Filter in Sentry: `gen_ai.conversation.id:<uuid>` or tag `rag_mode:unoptimized`.
    - model call (`gen_ai.generate_content` / `gen_ai.chat` — confirm in UI)
    - `gen_ai.execute_tool` for `search_knowledge` / `get_offer_details` / `get_contact_info`
    - optional `rag.retrieve`
-3. **Explore → Agents → LLM Calls** — model id (`llama-3.3-70b-versatile`), latency, token counts.
+3. **Explore → Agents → LLM Calls** — model id (e.g. `qwen/qwen3.8-27b`), latency, token counts.
 4. **Dashboards → AI Agents** — Overview / Models / Tools.
 
 **Groq / Llama cost in Sentry:** often missing (provider pricing not always mapped). Use `npm run bench` with `LLM_PRICE_IN_PER_MTOK` / `LLM_PRICE_OUT_PER_MTOK` and read [bench-results.md](./bench-results.md) instead of inventing a price.
