@@ -24,7 +24,8 @@ export function normalizeUserText(input: string): string {
  */
 export function sanitizeAssistantText(input: string): string {
   return stripInvisible(input)
-    .replace(/\u0000/g, '')
+    .split('\0')
+    .join('')
     .replace(HTML_TAG, '')
     .replace(/[ \t]+\n/g, '\n')
     .trim();
