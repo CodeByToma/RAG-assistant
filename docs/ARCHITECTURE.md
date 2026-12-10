@@ -54,4 +54,3 @@ flowchart LR
 - [INTEGRATION.md](./INTEGRATION.md) — embed the widget on `codebytoma.fr`.
 - [SENTRY.md](./SENTRY.md) — tracing and sampling.
 - [SOURCE_OF_TRUTH.md](./SOURCE_OF_TRUTH.md) — knowledge provenance.
-- [PRIVACY-TODO.md](./PRIVACY-TODO.md) — RGPD / privacy page alignment.

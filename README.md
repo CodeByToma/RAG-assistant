@@ -77,7 +77,7 @@ See [`.env.example`](.env.example). In production the process refuses to start w
 
 Point `LLM_BASE_URL` at Groq, OpenRouter, OpenAI, or any compatible gateway.
 
-**Honest note:** the LLM is not hosted on the same small VPS as the website. A local model would be slow, weak at French + tool calling, and would compete for RAM/CPU with other services. This app is only the HTTP API + in-memory index; chat text goes to the configured AI provider. Knowledge is public — say so on the privacy page (`docs/PRIVACY-TODO.md`). Do not describe this chatbot as running on a “private server.”
+**Honest note:** the LLM is not hosted on the same small VPS as the website. A local model would be slow, weak at French + tool calling, and would compete for RAM/CPU with other services. This app is only the HTTP API + in-memory index; chat text goes to the configured AI provider. Knowledge is public — reflect that on the site privacy page. Do not describe this chatbot as running on a “private server.”
 
 ## Sentry Agent Tracing
 
@@ -89,8 +89,7 @@ Instrumented with `@sentry/node` ≥ 11.26 (`vercelAIIntegration` is default whe
 - Tags: `rag_mode`, `llm_model`, `locale`, `guardrail`
 
 Details and how to read a trace: [`docs/SENTRY.md`](docs/SENTRY.md).  
-Before/after numbers: [`docs/bench-results.md`](docs/bench-results.md) (filled by `npm run bench -- --mode both`).  
-Article outline + screenshot checklist: [`docs/ARTICLE_NOTES.md`](docs/ARTICLE_NOTES.md).
+Before/after numbers: [`docs/bench-results.md`](docs/bench-results.md) (filled by `npm run bench -- --mode both`).
 
 ## Testing
 
@@ -117,14 +116,14 @@ npm run bench -- --mode both
 - Nginx sample: [`deploy/nginx/assistant.codebytoma.fr.conf`](deploy/nginx/assistant.codebytoma.fr.conf)
 - Widget: [`docs/INTEGRATION.md`](docs/INTEGRATION.md)
 
-One-time VPS bootstrap (DNS, `.env`, sudoers, Certbot) stays in a **local** `DEPLOIEMENT.md` (gitignored).
+Private local notes (gitignored): `DEPLOIEMENT.md`, `docs/PRIVACY-TODO.md`, `docs/ARTICLE_NOTES.md`.
 
 ## Security & privacy
 
 - No secrets in git (`.env`, `.cursor/` ignored)
 - Tools are read-only; no arbitrary URLs or code execution
 - Visitor IPs are HMAC-hashed before Sentry
-- Demo/widget privacy notice is bilingual; site privacy page updates are listed in `docs/PRIVACY-TODO.md`
+- Demo/widget privacy notice is bilingual; update `codebytoma.fr/confidentialite` when you go live
 
 ## Roadmap
 

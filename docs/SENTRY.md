@@ -25,7 +25,7 @@ Empty `SENTRY_DSN` → SDK disabled; the app still runs (tests / local without S
 
 - Prefer `dataCollection` (SDK v11). GenAI **inputs/outputs are on** for the contest (questions + answers visible in Conversations).
 - Do **not** set visitor emails or raw IPs. `Sentry.setUser({ id })` uses an HMAC of the IP (`VISITOR_HASH_SECRET`).
-- Demo + widget show a bilingual notice. Site privacy updates: [PRIVACY-TODO.md](./PRIVACY-TODO.md).
+- Demo + widget show a bilingual notice. Mirror the same wording on `codebytoma.fr/confidentialite` when the assistant goes live.
 
 ## Sampling (`tracesSampler`)
 

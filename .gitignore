@@ -13,8 +13,10 @@ dist/
 # Cursor private rules (may contain VPS details)
 .cursor/
 
-# Private one-time VPS runbook (kept locally only)
+# Private / personal notes (kept locally only)
 DEPLOIEMENT.md
+docs/PRIVACY-TODO.md
+docs/ARTICLE_NOTES.md
 
 # OS / editor
 .DS_Store

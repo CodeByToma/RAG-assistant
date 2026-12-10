@@ -61,4 +61,4 @@ Same port `3000`; use the compose file’s `.env` for keys.
 
 ## Privacy copy
 
-Show a short notice near the widget (the bundled UI already does in FR/EN). Link to [https://codebytoma.fr/confidentialite](https://codebytoma.fr/confidentialite). See [PRIVACY-TODO.md](./PRIVACY-TODO.md).
+Show a short notice near the widget (the bundled UI already does in FR/EN). Link to [https://codebytoma.fr/confidentialite](https://codebytoma.fr/confidentialite).
