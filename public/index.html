@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Assistant CodeByToma — réponses à partir des contenus publics, avec traces Sentry Agent Tracing."
+    />
+    <title>Assistant CodeByToma</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="https://codebytoma.fr" rel="noopener">CodeByToma</a>
+      <div class="topbar-actions">
+        <button type="button" class="btn" id="lang-toggle" aria-pressed="false">EN</button>
+        <a class="btn" href="https://github.com/CodeByToma/RAG-assistant" rel="noopener" target="_blank"
+          >GitHub</a
+        >
+        <a
+          class="btn btn-accent"
+          href="https://github.com/CodeByToma/RAG-assistant/blob/main/docs/SENTRY.md"
+          rel="noopener"
+          target="_blank"
+          data-i18n="traceLink"
+          >Voir comment c'est tracé</a
+        >
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="intro">
+        <h1 data-i18n="title">Assistant CodeByToma</h1>
+        <p data-i18n="subtitle">
+          Réponses à partir des pages publiques — sans inventer de prix. Posez une question sur les
+          offres, l'audit ou le contact.
+        </p>
+        <div class="chips" id="examples" role="list"></div>
+      </section>
+
+      <div
+        class="chat"
+        id="chat"
+        role="log"
+        aria-live="polite"
+        aria-relevant="additions"
+        aria-label="Conversation"
+      ></div>
+
+      <form class="composer" id="form">
+        <label class="visually-hidden" for="message" data-i18n="messageLabel">Votre message</label>
+        <textarea
+          id="message"
+          name="message"
+          maxlength="500"
+          required
+          rows="2"
+          data-i18n-placeholder="placeholder"
+          placeholder="Ex. Combien coûte un site vitrine ?"
+        ></textarea>
+        <button type="submit" id="send" data-i18n="send">Envoyer</button>
+      </form>
+
+      <p class="privacy" data-i18n="privacy">
+        Évitez de saisir des données personnelles. Vos messages sont traités par un fournisseur d'IA
+        et un outil de suivi technique.
+      </p>
+      <div class="footer-links">
+        <a href="https://codebytoma.fr/confidentialite" rel="noopener" data-i18n="privacyPage"
+          >Confidentialité</a
+        >
+        <a href="https://codebytoma.fr" rel="noopener">codebytoma.fr</a>
+      </div>
+    </main>
+
+    <style>
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        border: 0;
+      }
+    </style>
+
+    <script src="/demo.js" defer></script>
+  </body>
+</html>
