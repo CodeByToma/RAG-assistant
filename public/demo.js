@@ -1,17 +1,19 @@
 (() => {
   const i18n = {
     fr: {
-      title: 'Assistant CodeByToma',
+      title: 'Posez votre question.',
       subtitle:
-        'Réponses à partir des pages publiques — sans inventer de prix. Posez une question sur les offres, l’audit ou le contact.',
+        'Muse répond à partir des pages publiques CodeByToma — sans inventer de prix.',
+      status: 'En ligne · sources publiques',
+      tagline: 'Agent CodeByToma',
       send: 'Envoyer',
-      placeholder: 'Ex. Combien coûte un site vitrine ?',
+      placeholder: 'Demandez à Muse…',
       messageLabel: 'Votre message',
       privacy:
-        'Évitez de saisir des données personnelles. Vos messages sont traités par un fournisseur d’IA et un outil de suivi technique.',
+        'Évitez les données personnelles. Messages traités par un fournisseur d’IA et un outil de suivi.',
       privacyPage: 'Confidentialité',
-      traceLink: 'Voir comment c’est tracé',
-      typing: 'L’assistant écrit',
+      traceLink: 'Traces',
+      typing: 'Muse réfléchit',
       errorNetwork: 'Réseau indisponible. Réessayez.',
       errorRate: 'Trop de requêtes. Réessayez dans un moment.',
       errorGeneric: 'Une erreur est survenue.',
@@ -24,17 +26,18 @@
       ],
     },
     en: {
-      title: 'CodeByToma Assistant',
-      subtitle:
-        'Answers from public pages only — never invents prices. Ask about offers, the free diagnostic, or contact.',
+      title: 'Ask anything.',
+      subtitle: 'Muse answers from CodeByToma’s public pages — never invents prices.',
+      status: 'Online · public sources',
+      tagline: 'CodeByToma agent',
       send: 'Send',
-      placeholder: 'e.g. How much is a showcase website?',
+      placeholder: 'Ask Muse…',
       messageLabel: 'Your message',
       privacy:
-        'Avoid entering personal data. Your messages are processed by an AI provider and a technical monitoring tool.',
+        'Avoid personal data. Messages are processed by an AI provider and a monitoring tool.',
       privacyPage: 'Privacy',
-      traceLink: 'See how it is traced',
-      typing: 'Assistant is typing',
+      traceLink: 'Traces',
+      typing: 'Muse is thinking',
       errorNetwork: 'Network unavailable. Please retry.',
       errorRate: 'Too many requests. Please try again shortly.',
       errorGeneric: 'Something went wrong.',
@@ -49,15 +52,18 @@
   };
 
   const chatEl = document.getElementById('chat');
+  const welcomeEl = document.getElementById('welcome');
   const form = document.getElementById('form');
   const input = document.getElementById('message');
   const sendBtn = document.getElementById('send');
   const examplesEl = document.getElementById('examples');
   const langToggle = document.getElementById('lang-toggle');
+  const panel = document.querySelector('.agent-panel');
 
   let locale = (navigator.language || 'fr').toLowerCase().startsWith('en') ? 'en' : 'fr';
   /** @type {{role: string, content: string}[]} */
   let history = [];
+  let started = false;
 
   function uuidv4() {
     if (crypto.randomUUID) return crypto.randomUUID();
@@ -92,6 +98,10 @@
       const key = el.getAttribute('data-i18n-placeholder');
       if (key && t()[key]) el.setAttribute('placeholder', t()[key]);
     });
+    document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+      const key = el.getAttribute('data-i18n-aria');
+      if (key && t()[key]) el.setAttribute('aria-label', t()[key]);
+    });
     langToggle.textContent = t().langBtn;
     langToggle.setAttribute('aria-pressed', locale === 'en' ? 'true' : 'false');
     examplesEl.innerHTML = '';
@@ -103,6 +113,7 @@
       btn.setAttribute('role', 'listitem');
       btn.addEventListener('click', () => {
         input.value = q;
+        autosize();
         input.focus();
         form.requestSubmit();
       });
@@ -110,10 +121,34 @@
     });
   }
 
+  function hideWelcome() {
+    if (started) return;
+    started = true;
+    if (welcomeEl) welcomeEl.remove();
+  }
+
   function appendMessage(role, content, sources) {
+    hideWelcome();
+    const row = document.createElement('div');
+    row.className = `msg-row ${role}`;
+
+    if (role === 'assistant' || role === 'error') {
+      const avatar = document.createElement('div');
+      avatar.className = 'avatar';
+      avatar.setAttribute('aria-hidden', 'true');
+      row.appendChild(avatar);
+    }
+
     const div = document.createElement('div');
-    div.className = `msg ${role}`;
-    div.textContent = content;
+    div.className = `msg ${role === 'error' ? 'error' : role}`;
+
+    if (role === 'assistant' && content === '__typing__') {
+      div.setAttribute('aria-label', t().typing);
+      div.innerHTML = '<span class="typing-bubble"><i></i><i></i><i></i></span>';
+    } else {
+      div.textContent = content;
+    }
+
     if (sources && sources.length) {
       const s = document.createElement('div');
       s.className = 'sources';
@@ -122,12 +157,14 @@
           (x) =>
             `<a href="${encodeURI(x.url)}" target="_blank" rel="noopener">${escapeHtml(x.title)}</a>`,
         )
-        .join(' · ');
+        .join('');
       div.appendChild(s);
     }
-    chatEl.appendChild(div);
+
+    row.appendChild(div);
+    chatEl.appendChild(row);
     chatEl.scrollTop = chatEl.scrollHeight;
-    return div;
+    return row;
   }
 
   function escapeHtml(s) {
@@ -138,16 +175,22 @@
       .replace(/"/g, '&quot;');
   }
 
+  function autosize() {
+    input.style.height = 'auto';
+    input.style.height = `${Math.min(input.scrollHeight, 120)}px`;
+  }
+
   async function sendMessage(text) {
     const message = text.trim().slice(0, 500);
     if (!message) return;
 
     appendMessage('user', message);
     input.value = '';
+    autosize();
     sendBtn.disabled = true;
+    panel?.classList.add('thinking');
 
-    const typing = appendMessage('assistant', t().typing);
-    typing.classList.add('typing');
+    const typing = appendMessage('assistant', '__typing__');
 
     try {
       const res = await fetch('/api/chat', {
@@ -182,6 +225,7 @@
       appendMessage('error', t().errorNetwork);
     } finally {
       sendBtn.disabled = false;
+      panel?.classList.remove('thinking');
       input.focus();
     }
   }
@@ -189,6 +233,14 @@
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     sendMessage(input.value);
+  });
+
+  input.addEventListener('input', autosize);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      form.requestSubmit();
+    }
   });
 
   langToggle.addEventListener('click', () => {

@@ -5,87 +5,124 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Assistant CodeByToma — réponses à partir des contenus publics, avec traces Sentry Agent Tracing."
+      content="Muse — l’agent CodeByToma. Réponses à partir des pages publiques, tracé avec Sentry."
     />
-    <title>Assistant CodeByToma</title>
+    <title>Muse · CodeByToma</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
+    <div class="atmosphere" aria-hidden="true">
+      <div class="orb orb-a"></div>
+      <div class="orb orb-b"></div>
+      <div class="grid-fade"></div>
+    </div>
+
     <header class="topbar">
-      <a class="brand" href="https://codebytoma.fr" rel="noopener">CodeByToma</a>
+      <a class="brand" href="https://codebytoma.fr" rel="noopener">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-text">CodeByToma</span>
+      </a>
       <div class="topbar-actions">
-        <button type="button" class="btn" id="lang-toggle" aria-pressed="false">EN</button>
-        <a class="btn" href="https://github.com/CodeByToma/RAG-assistant" rel="noopener" target="_blank"
+        <button type="button" class="btn ghost" id="lang-toggle" aria-pressed="false">EN</button>
+        <a
+          class="btn ghost"
+          href="https://github.com/CodeByToma/RAG-assistant"
+          rel="noopener"
+          target="_blank"
           >GitHub</a
         >
         <a
-          class="btn btn-accent"
+          class="btn accent"
           href="https://github.com/CodeByToma/RAG-assistant/blob/main/docs/SENTRY.md"
           rel="noopener"
           target="_blank"
           data-i18n="traceLink"
-          >Voir comment c'est tracé</a
+          >Traces</a
         >
       </div>
     </header>
 
-    <main class="layout">
-      <section class="intro">
-        <h1 data-i18n="title">Assistant CodeByToma</h1>
-        <p data-i18n="subtitle">
-          Réponses à partir des pages publiques — sans inventer de prix. Posez une question sur les
-          offres, l'audit ou le contact.
-        </p>
-        <div class="chips" id="examples" role="list"></div>
+    <main class="stage">
+      <section class="agent-panel" aria-label="Muse">
+        <header class="agent-header">
+          <div class="agent-id">
+            <div class="muse-core" aria-hidden="true">
+              <span class="muse-ring"></span>
+              <span class="muse-pulse"></span>
+              <span class="muse-dot"></span>
+            </div>
+            <div>
+              <p class="agent-name">Muse</p>
+              <p class="agent-status">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span data-i18n="status">En ligne · sources publiques</span>
+              </p>
+            </div>
+          </div>
+          <p class="agent-tagline" data-i18n="tagline">Agent CodeByToma</p>
+        </header>
+
+        <div
+          class="chat"
+          id="chat"
+          role="log"
+          aria-live="polite"
+          aria-relevant="additions"
+          aria-label="Conversation"
+        >
+          <div class="welcome" id="welcome">
+            <h1 data-i18n="title">Posez votre question.</h1>
+            <p data-i18n="subtitle">
+              Muse répond à partir des pages publiques CodeByToma — sans inventer de prix.
+            </p>
+            <div class="chips" id="examples" role="list"></div>
+          </div>
+        </div>
+
+        <form class="composer" id="form">
+          <label class="visually-hidden" for="message" data-i18n="messageLabel">Votre message</label>
+          <div class="composer-shell">
+            <textarea
+              id="message"
+              name="message"
+              maxlength="500"
+              required
+              rows="1"
+              data-i18n-placeholder="placeholder"
+              placeholder="Demandez à Muse…"
+            ></textarea>
+            <button type="submit" id="send" class="send" data-i18n-aria="send" aria-label="Envoyer">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M5 12h14M13 6l6 6-6 6"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+          </div>
+          <p class="privacy" data-i18n="privacy">
+            Évitez les données personnelles. Messages traités par un fournisseur d’IA et un outil de
+            suivi.
+          </p>
+        </form>
       </section>
 
-      <div
-        class="chat"
-        id="chat"
-        role="log"
-        aria-live="polite"
-        aria-relevant="additions"
-        aria-label="Conversation"
-      ></div>
-
-      <form class="composer" id="form">
-        <label class="visually-hidden" for="message" data-i18n="messageLabel">Votre message</label>
-        <textarea
-          id="message"
-          name="message"
-          maxlength="500"
-          required
-          rows="2"
-          data-i18n-placeholder="placeholder"
-          placeholder="Ex. Combien coûte un site vitrine ?"
-        ></textarea>
-        <button type="submit" id="send" data-i18n="send">Envoyer</button>
-      </form>
-
-      <p class="privacy" data-i18n="privacy">
-        Évitez de saisir des données personnelles. Vos messages sont traités par un fournisseur d'IA
-        et un outil de suivi technique.
-      </p>
-      <div class="footer-links">
+      <footer class="foot">
         <a href="https://codebytoma.fr/confidentialite" rel="noopener" data-i18n="privacyPage"
           >Confidentialité</a
         >
         <a href="https://codebytoma.fr" rel="noopener">codebytoma.fr</a>
-      </div>
+      </footer>
     </main>
-
-    <style>
-      .visually-hidden {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        padding: 0;
-        margin: -1px;
-        overflow: hidden;
-        clip: rect(0, 0, 0, 0);
-        border: 0;
-      }
-    </style>
 
     <script src="/demo.js" defer></script>
   </body>

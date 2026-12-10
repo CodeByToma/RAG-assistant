@@ -1,6 +1,6 @@
 /**
- * CodeByToma assistant embeddable widget — zero deps, Shadow DOM.
- * Usage: <script src="https://assistant.codebytoma.fr/widget.js" defer></script>
+ * Muse — CodeByToma embeddable agent (zero deps, Shadow DOM).
+ * <script src="https://assistant.codebytoma.fr/widget.js" defer></script>
  * Options: data-lang="fr|en", data-position="br|bl"
  */
 (function () {
@@ -26,27 +26,29 @@
 
   var copy = {
     fr: {
-      open: 'Ouvrir l’assistant CodeByToma',
+      open: 'Ouvrir Muse',
       close: 'Fermer',
-      title: 'Assistant CodeByToma',
-      placeholder: 'Votre question…',
+      title: 'Muse',
+      status: 'En ligne · sources publiques',
+      placeholder: 'Demandez à Muse…',
       send: 'Envoyer',
       privacy:
-        'Évitez de saisir des données personnelles. Vos messages sont traités par un fournisseur d’IA et un outil de suivi technique.',
-      typing: 'Rédaction…',
+        'Évitez les données personnelles. Messages traités par un fournisseur d’IA et un outil de suivi.',
+      typing: 'Muse réfléchit…',
       errorNetwork: 'Réseau indisponible.',
       errorRate: 'Trop de requêtes. Réessayez plus tard.',
       errorGeneric: 'Erreur. Réessayez ou contact@codebytoma.fr',
     },
     en: {
-      open: 'Open CodeByToma assistant',
+      open: 'Open Muse',
       close: 'Close',
-      title: 'CodeByToma Assistant',
-      placeholder: 'Your question…',
+      title: 'Muse',
+      status: 'Online · public sources',
+      placeholder: 'Ask Muse…',
       send: 'Send',
       privacy:
-        'Avoid entering personal data. Your messages are processed by an AI provider and a technical monitoring tool.',
-      typing: 'Typing…',
+        'Avoid personal data. Messages are processed by an AI provider and a monitoring tool.',
+      typing: 'Muse is thinking…',
       errorNetwork: 'Network unavailable.',
       errorRate: 'Too many requests. Try later.',
       errorGeneric: 'Error. Retry or contact@codebytoma.fr',
@@ -87,45 +89,58 @@
     '*{box-sizing:border-box;font-family:Segoe UI,system-ui,sans-serif}' +
     '.wrap{position:fixed;z-index:2147483000;' +
     (position === 'bl' ? 'left:16px;' : 'right:16px;') +
-    'bottom:16px}' +
-    '.bubble{width:56px;height:56px;border-radius:50%;border:0;cursor:pointer;' +
-    'background:#FFD43B;color:#161514;font-weight:700;font-size:18px;' +
-    'box-shadow:0 8px 24px rgba(22,21,20,.18)}' +
-    '.bubble:focus-visible{outline:3px solid #161514;outline-offset:2px}' +
-    '.panel{display:none;flex-direction:column;width:min(360px,calc(100vw - 32px));' +
-    'height:min(520px,calc(100dvh - 96px));background:#F3EEE3;color:#161514;' +
-    'border:1px solid #e4ddd0;border-radius:16px;overflow:hidden;' +
-    'box-shadow:0 16px 40px rgba(22,21,20,.2);margin-bottom:12px}' +
+    'bottom:16px;display:flex;flex-direction:column;align-items:' +
+    (position === 'bl' ? 'flex-start' : 'flex-end') +
+    '}' +
+    '.bubble{width:58px;height:58px;border-radius:50%;border:0;cursor:pointer;' +
+    'background:radial-gradient(circle at 35% 30%,#ffe9a0,#FFD43B 55%,#e6bd2a);' +
+    'color:#161514;box-shadow:0 10px 28px rgba(22,21,20,.2),0 0 0 4px rgba(255,212,59,.22);' +
+    'position:relative}' +
+    '.bubble::after{content:"";position:absolute;inset:16px;border-radius:50%;' +
+    'border:1px dashed rgba(22,21,20,.25);animation:spin 10s linear infinite}' +
+    '@keyframes spin{to{transform:rotate(360deg)}}' +
+    '.bubble:focus-visible{outline:3px solid #161514;outline-offset:3px}' +
+    '.panel{display:none;flex-direction:column;width:min(380px,calc(100vw - 32px));' +
+    'height:min(560px,calc(100dvh - 100px));background:rgba(243,238,227,.96);color:#161514;' +
+    'border:1px solid rgba(22,21,20,.1);border-radius:22px;overflow:hidden;' +
+    'box-shadow:0 24px 50px rgba(22,21,20,.22);margin-bottom:12px;backdrop-filter:blur(12px)}' +
     '.panel.open{display:flex}' +
-    '.head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;' +
-    'background:#fff;border-bottom:1px solid #e4ddd0}' +
-    '.head strong{font-size:14px}' +
-    '.head button{border:0;background:transparent;cursor:pointer;font-size:18px;color:#161514}' +
-    '.msgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}' +
-    '.m{max-width:90%;padding:8px 10px;border-radius:12px;font-size:13px;line-height:1.4;white-space:pre-wrap}' +
-    '.m.user{align-self:flex-end;background:#FFD43B}' +
-    '.m.bot{align-self:flex-start;background:#fff;border:1px solid #e4ddd0}' +
+    '.head{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 12px;' +
+    'background:#fffcf6;border-bottom:1px solid rgba(22,21,20,.08)}' +
+    '.id{display:flex;align-items:center;gap:10px}' +
+    '.core{width:28px;height:28px;border-radius:50%;' +
+    'background:radial-gradient(circle at 35% 30%,#ffe9a0,#FFD43B 55%,#e6bd2a);' +
+    'box-shadow:0 0 0 3px rgba(255,212,59,.25)}' +
+    '.meta strong{display:block;font-size:14px;letter-spacing:-.02em}' +
+    '.meta span{font-size:11px;color:#6a6560}' +
+    '.head button{border:0;background:transparent;cursor:pointer;font-size:20px;color:#161514;line-height:1}' +
+    '.msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}' +
+    '.m{max-width:90%;padding:10px 12px;border-radius:16px;font-size:13px;line-height:1.45;white-space:pre-wrap}' +
+    '.m.user{align-self:flex-end;background:#FFD43B;border-bottom-right-radius:5px}' +
+    '.m.bot{align-self:flex-start;background:#fffcf6;border:1px solid rgba(22,21,20,.08);border-bottom-left-radius:5px}' +
     '.m.err{align-self:stretch;background:#fff5f4;color:#b42318;border:1px solid #f0c2bd}' +
-    '.foot{padding:10px;background:#fff;border-top:1px solid #e4ddd0}' +
-    '.foot form{display:grid;grid-template-columns:1fr auto;gap:6px}' +
-    '.foot textarea{resize:none;min-height:40px;border:1px solid #e4ddd0;border-radius:10px;padding:8px;font:inherit}' +
-    '.foot button{border:0;border-radius:10px;background:#FFD43B;padding:0 12px;font-weight:600;cursor:pointer}' +
-    '.priv{font-size:11px;color:#5c5854;margin:8px 0 0;line-height:1.35}';
+    '.foot{padding:10px 12px 12px;background:#fffcf6;border-top:1px solid rgba(22,21,20,.08)}' +
+    '.foot form{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}' +
+    '.foot textarea{resize:none;min-height:42px;border:1px solid rgba(22,21,20,.1);border-radius:14px;' +
+    'padding:10px 12px;font:inherit;background:#fff}' +
+    '.foot button{width:42px;height:42px;border:0;border-radius:14px;background:#FFD43B;cursor:pointer;font-weight:700}' +
+    '.priv{font-size:11px;color:#6a6560;margin:8px 2px 0;line-height:1.35}';
 
   shadow.appendChild(style);
 
   var wrap = document.createElement('div');
   wrap.className = 'wrap';
   wrap.innerHTML =
-    '<div class="panel" id="panel" role="dialog" aria-modal="true" aria-label="CodeByToma assistant">' +
-    '<div class="head"><strong id="title"></strong><button type="button" id="close" aria-label="Close">×</button></div>' +
+    '<div class="panel" id="panel" role="dialog" aria-modal="true" aria-label="Muse">' +
+    '<div class="head"><div class="id"><div class="core" aria-hidden="true"></div>' +
+    '<div class="meta"><strong id="title"></strong><span id="status"></span></div></div>' +
+    '<button type="button" id="close" aria-label="Close">×</button></div>' +
     '<div class="msgs" id="msgs" role="log" aria-live="polite"></div>' +
     '<div class="foot">' +
-    '<form id="form"><label class="sr" for="q"></label>' +
-    '<textarea id="q" maxlength="500" rows="2" required></textarea>' +
-    '<button type="submit" id="send"></button></form>' +
+    '<form id="form"><textarea id="q" maxlength="500" rows="2" required></textarea>' +
+    '<button type="submit" id="send" aria-label="Send">→</button></form>' +
     '<p class="priv" id="priv"></p></div></div>' +
-    '<button type="button" class="bubble" id="toggle" aria-expanded="false">?</button>';
+    '<button type="button" class="bubble" id="toggle" aria-expanded="false" aria-label="Open Muse"></button>';
 
   shadow.appendChild(wrap);
 
@@ -140,9 +155,10 @@
 
   function applyCopy() {
     shadow.getElementById('title').textContent = t().title;
+    shadow.getElementById('status').textContent = t().status;
     shadow.getElementById('priv').textContent = t().privacy;
     q.placeholder = t().placeholder;
-    send.textContent = t().send;
+    send.setAttribute('aria-label', t().send);
     toggle.setAttribute('aria-label', t().open);
     closeBtn.setAttribute('aria-label', t().close);
   }
@@ -169,10 +185,6 @@
   closeBtn.addEventListener('click', function () {
     setOpen(false);
     toggle.focus();
-  });
-
-  toggle.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') setOpen(false);
   });
   panel.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
