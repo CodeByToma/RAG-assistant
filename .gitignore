@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+
+# Build
+dist/
+*.tsbuildinfo
+
+# Env / secrets
+.env
+.env.local
+.env.*.local
+
+# Cursor private rules (may contain VPS details)
+.cursor/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+!.vscode/extensions.json
+
+# Logs / coverage
+logs/
+*.log
+coverage/
+.nyc_output/
+
+# Test / temp
+tmp/
+temp/
+*.tmp
+
+# Docker
+.docker/
+
+# Bench artifacts that may contain local paths (results are committed under docs/)

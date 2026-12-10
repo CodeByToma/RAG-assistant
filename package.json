@@ -1,0 +1,44 @@
+{
+  "name": "rag-assistant",
+  "version": "1.0.0",
+  "description": "CodeByToma public RAG assistant — lightweight Hono agent with BM25 search, guardrails, and Sentry Agent Tracing",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "tsx watch --env-file=.env --import ./src/instrument.ts src/server.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node --import ./dist/instrument.js dist/server.js",
+    "lint": "eslint .",
+    "lint:fix": "prettier --write .",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "ingest": "tsx --env-file=.env scripts/ingest.ts",
+    "ingest:check": "tsx scripts/ingest.ts --check",
+    "bench": "tsx --env-file=.env --import ./src/instrument.ts scripts/bench.ts",
+    "eval": "tsx --env-file=.env --import ./src/instrument.ts scripts/eval.ts"
+  },
+  "dependencies": {
+    "@ai-sdk/openai-compatible": "^3.0.0",
+    "@hono/node-server": "^1.14.0",
+    "@sentry/node": "^11.26.0",
+    "ai": "^7.1.4",
+    "hono": "^4.7.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.22.0",
+    "@types/node": "^22.13.0",
+    "eslint": "^9.22.0",
+    "eslint-config-prettier": "^10.1.0",
+    "prettier": "^3.5.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.8.0",
+    "typescript-eslint": "^8.26.0",
+    "vitest": "^3.0.0"
+  },
+  "license": "MIT"
+}
