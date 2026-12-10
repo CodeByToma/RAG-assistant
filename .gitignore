@@ -13,6 +13,9 @@ dist/
 # Cursor private rules (may contain VPS details)
 .cursor/
 
+# Private one-time VPS runbook (kept locally only)
+DEPLOIEMENT.md
+
 # OS / editor
 .DS_Store
 Thumbs.db

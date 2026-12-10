@@ -111,11 +111,13 @@ npm run bench -- --mode both
 
 ## Deploying
 
-Docker image targets `ghcr.io/codebytoma/rag-assistant:latest`, published on `127.0.0.1:3002` only.  
-Reusable workflow: `CodeByToma/.github/.github/workflows/deploy-vps.yml@main`.
+- Image: `ghcr.io/codebytoma/rag-assistant:latest`
+- Compose: [`docker-compose.prod.yml`](docker-compose.prod.yml) (binds `127.0.0.1:3002` only)
+- CI deploy: [`CodeByToma/.github` reusable workflow](https://github.com/CodeByToma/.github) on push to `main`
+- Nginx sample: [`deploy/nginx/assistant.codebytoma.fr.conf`](deploy/nginx/assistant.codebytoma.fr.conf)
+- Widget: [`docs/INTEGRATION.md`](docs/INTEGRATION.md)
 
-One-time host setup (French): [`DEPLOIEMENT.md`](DEPLOIEMENT.md).  
-Widget integration: [`docs/INTEGRATION.md`](docs/INTEGRATION.md).
+One-time VPS bootstrap (DNS, `.env`, sudoers, Certbot) stays in a **local** `DEPLOIEMENT.md` (gitignored).
 
 ## Security & privacy
 
