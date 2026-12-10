@@ -1,0 +1,9 @@
+# Développement local : même image que la prod, sans build sur le VPS.
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    mem_limit: 256m

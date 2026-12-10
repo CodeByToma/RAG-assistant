@@ -1,0 +1,18 @@
+# Déclenche le déploiement VPS via le workflow partagé de l'organisation.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  deploy:
+    uses: CodeByToma/.github/.github/workflows/deploy-vps.yml@main
+    with:
+      app_name: rag-assistant
+    secrets: inherit
